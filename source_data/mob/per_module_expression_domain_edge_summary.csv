@@ -1,0 +1,7 @@
+"module","n_spots","n_expression_domain_top30","n_expression_high_top20","n_domain_inner_edge","n_domain_outer_edge","n_domain_edge_band","n_domain_interior","n_non_domain_background","edge_band_fraction","domain_interior_fraction"
+"Astrocyte_glia",1185,356,237,219,253,472,137,576,0.39831223628692,0.115611814345992
+"Endothelial_vascular",1185,356,237,201,232,433,155,597,0.365400843881857,0.130801687763713
+"GABAergic_interneuron",1185,356,237,166,174,340,190,655,0.286919831223629,0.160337552742616
+"Mitral_tufted_neuron",1185,356,237,238,258,496,118,571,0.418565400843882,0.09957805907173
+"Olfactory_sensory_input",1185,356,237,132,127,259,224,702,0.218565400843882,0.189029535864979
+"Oligodendrocyte_myelin",1185,356,237,126,134,260,230,695,0.219409282700422,0.194092827004219

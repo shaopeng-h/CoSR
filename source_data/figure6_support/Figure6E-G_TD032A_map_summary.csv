@@ -1,0 +1,2 @@
+"sample_safe","sample","tissue_alias","subject_alias","FS","replicate","n_total_spots","n_component_eligible","n_reliable_coupling","HC95_threshold","STExplorer_reference_cutoff","fraction_reliable","fraction_coupling_HC95","fraction_ECM_CoSR_active","fraction_neither","fraction_coupling_only","fraction_ECM_only","fraction_both"
+"V10T03-281-C1","V10T03-281-C1","TD032A","IPF_3",2,2,3773,3773,3690,0.419634896986411,0.5,0.978001590246488,0.41505433342168,0.164590511529287,0.495626822157434,0.339782666313279,0.0893188444208852,0.0752716671084018

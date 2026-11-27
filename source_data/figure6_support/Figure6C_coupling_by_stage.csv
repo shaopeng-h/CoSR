@@ -1,0 +1,13 @@
+"metric","metric_label","FS_label","n_units","median","q25","q75"
+"fraction_coupling_HC95","HC95-active fraction","FS0",4,0.0738970347670934,0.0325233325745504,0.14009421461946
+"fraction_coupling_HC95","HC95-active fraction","FS1",2,0.660170381411054,0.630191423000145,0.690149339821964
+"fraction_coupling_HC95","HC95-active fraction","FS2",8,0.648887537696457,0.369611644103359,0.698416464459578
+"fraction_coupling_HC95","HC95-active fraction","FS3",3,0.235198193677873,0.117599096838937,0.322907940211945
+"median_coupling_beta","Median local coefficient","FS0",4,0.334712674314653,0.327330590773938,0.3495070436236
+"median_coupling_beta","Median local coefficient","FS1",2,0.522038825311564,0.488500601313399,0.555577049309729
+"median_coupling_beta","Median local coefficient","FS2",8,0.461848853800353,0.392928647443193,0.48937071848402
+"median_coupling_beta","Median local coefficient","FS3",3,0.389021092616928,0.344453418145452,0.401829103681007
+"q90_coupling_beta","Upper-tail local coefficient (q90)","FS0",4,0.399961748397024,0.38107048161217,0.448039956106049
+"q90_coupling_beta","Upper-tail local coefficient (q90)","FS1",2,0.651126478552202,0.587853729332287,0.714399227772117
+"q90_coupling_beta","Upper-tail local coefficient (q90)","FS2",8,0.578816652861084,0.520569375668588,0.631426657734615
+"q90_coupling_beta","Upper-tail local coefficient (q90)","FS3",3,0.495473022979399,0.433770065704055,0.544774640536633

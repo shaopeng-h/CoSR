@@ -1,0 +1,4 @@
+"comparison","n_IPF_units","median_jaccard","q25_jaccard","q75_jaccard","comparison_label"
+"ECM_CoSR_vs_Epithelial_specific",13,0.0182795698924731,0,0.060952380952381,"ECM CoSR vs epithelial-specific CoSR"
+"HC95_coupling_vs_ECM_CoSR",12,0.197457787527206,0.110705399674704,0.418077572801284,"Coupling vs ECM CoSR"
+"HC95_coupling_vs_Epithelial_specific",13,0.0472316917604684,0.0267979844251031,0.0959449674149167,"Coupling vs epithelial-specific CoSR"
