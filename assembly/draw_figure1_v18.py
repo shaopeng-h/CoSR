@@ -127,7 +127,7 @@ for a in (ax.xaxis,ax.yaxis,ax.zaxis): a.labelpad=-10
 for axis3d in (ax.xaxis, ax.yaxis, ax.zaxis): axis3d.label.set_size(8/placement_scale)
 ax.set_facecolor("#f3f8f6")
 ax.view_init(22,-62)
-center(.577,.677,r"$S_i=\beta_0(s)+\beta_u(s)u_{\mathrm{tissue},i}+\beta_v(s)v_{\mathrm{tissue},i}+\epsilon_i$",9.5)
+center(.577,.677,r"$S_i=\beta_0(s)+\beta_u(s)u_{\mathrm{tissue},i}+\beta_v(s)v_{\mathrm{tissue},i}+\epsilon_i$",8)
 connector(.745,.824,.78,.824)
 ax=axis(.769,.75,.097,.169)
 ax.set(xlim=[-.16,1.2],ylim=[-.13,1.1],aspect="equal")
