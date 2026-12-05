@@ -34,7 +34,7 @@ def supplementary_two():
         v=np.sort(data.loc[data.module==MODULES[k],"cosine_similarity"].dropna().to_numpy())
         assert len(v)==1185
         ax.step(v,np.arange(1,len(v)+1)/len(v),where="post",color=COLORS[k],lw=1.1)
-        ax.axvline(0,ls=":",lw=.7,color="#626e75")
+        ax.axvline(0,ls="--",lw=.7,color="#626e75")
         ax.set(xlim=(-1,1),ylim=(0,1.02),xticks=[-1,0,1],yticks=[0,.5,1])
         ax.set_title(NAMES[k],fontsize=8)
         ax.text(.035,.91,f"n = {len(v):,}\nPositive: {100*np.mean(v>0):.1f}%",transform=ax.transAxes,va="top",fontsize=8)

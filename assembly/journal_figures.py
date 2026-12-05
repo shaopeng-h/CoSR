@@ -210,7 +210,7 @@ def figure5():
     norm=colors.TwoSlopeNorm(0,z.min(),z.max())
     heat=ax.imshow(z,cmap="RdBu",norm=norm,aspect="auto",interpolation="none")
     ax.set_yticks(range(len(d)),d.unit_label,fontsize=8)
-    ax.set_xticks(range(4),["Burden","Coupling","ECM","Epithelial"],fontsize=8,rotation=35,ha="right")
+    ax.set_xticks(range(4),["ECM\nburden","Local\ncoupling","ECM\nremodeling","Epithelial-\nspecific\nremodeling"],fontsize=8)
     ax.tick_params(length=0,pad=2)
     for (i,j),v in np.ndenumerate(z):
         rgb=heat.cmap(norm(v))[:3]; lin=[u/12.92 if u<=.04045 else ((u+.055)/1.055)**2.4 for u in rgb]
@@ -253,13 +253,13 @@ def figure6():
     f.tag(3,203,"c");d=read("biological_unit_continuous_and_HC_referenced_coupling")
     for j,(field,name) in enumerate([("median_coupling_beta","Median coupling"),("q90_coupling_beta","q90 coupling"),("fraction_coupling_HC95","HC95-active fraction")]):
         ax=f.axes(32+j*161,220,122,80);stage(ax,d,field);ax.set_title(name)
-    f.tag(3,335,"d");ax=f.axes(148,337,308,56)
+    f.tag(3,335,"d");ax=f.axes(210,330,246,77)
     d=read("figure6_support/Figure6D_IPF_Jaccard_overlap").iloc[[1,2,0]]
     for j,r in enumerate(d.itertuples()):
         ax.barh(j,r.median_jaccard,color=[TEAL,PURPLE,"#c26810"][j],height=.55)
         ax.plot([r.q25_jaccard,r.q75_jaccard],[j,j],color="#273947",lw=1)
         ax.scatter(r.median_jaccard,j,s=12,c="white",edgecolors="#273947")
-    ax.set_yticks(range(3),["Coupling vs ECM","Coupling vs epithelial residual","ECM vs epithelial residual"]);ax.invert_yaxis();ax.set_xlabel("Jaccard index")
+    ax.set_yticks(range(3),["HC95 coupling-active\nvs ECM HC95-active","HC95 coupling-active\nvs epithelial-residual HC95-active","ECM HC95-active\nvs epithelial-residual HC95-active"]);ax.invert_yaxis();ax.set_xlabel("Jaccard index")
     for j,(left,right,txt) in enumerate([(17,240,"Local coupling"),(251,474,"ECM HC95-active"),(486,708,"Four-state decomposition")]):
         x=5+159*j;f.tag(x,438,chr(101+j));f.text(x+78,439,txt,ha="center",fontsize=8)
         f.crop(6,(left,461,right,686),(x,449,151,142))
