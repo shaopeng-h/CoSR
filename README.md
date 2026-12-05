@@ -38,11 +38,14 @@ For Figure 6E–G, place the same section’s `spatial/tissue_positions_list.csv
 Run these commands from the repository root. The assembly script writes the six PDFs to `figures/main/`.
 
 ```sh
-python -m pip install numpy matplotlib pillow pymupdf fonttools
+python -m pip install numpy pandas scipy matplotlib pillow pymupdf fonttools
 python assembly/build_figures.py
 ```
 
-Figure 1 is drawn by the schematic code in `assembly/`. Figures 2–6 use the supplied images in `assembly/inputs/` for final panel lettering and placement. This command can be run before downloading the expression matrices.
+Install the Arial font family locally before running the layout scripts. Figure 1 uses the original deterministic schematic. Figures 2–6 use released summary and spot-level CSV files for the statistical plots and map regions from the saved v1.0 assembly inputs for the tissue panels. The figure-formatting revision preserves the original tissue-field pixels, including the small percentage annotations embedded in the saved Figure 5 tiles. The width of the final PDFs is 170 mm.
+
+To generate the supplementary artwork, run `python assembly/supplementary_figures.py`. Supplementary Figure 1 uses a lossless copy of the original map sheet. Supplementary Figures 2 and 3 use the per-spot alignment values and the real and matched random program tables, respectively. Supplementary Figure 3 uses 18 equal-width bins shared by all four programs within each row.
+
 
 ## Panel construction
 
@@ -60,3 +63,4 @@ The upstream runner covers mouse steps 01–05 and lung steps 01–03. Reference
 ## Code use
 
 The custom CoSR analysis and plotting code may be used, modified and redistributed for non-commercial research under the terms of the [LICENSE](LICENSE). The source datasets retain the terms stated by their respective providers.
+

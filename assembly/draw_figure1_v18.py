@@ -1,6 +1,6 @@
 """Render the CoSR framework figure. Run with numpy, matplotlib and Pillow."""
 from pathlib import Path
-from style import PANEL_SIZE
+from style import PANEL_SIZE, PAGE_WIDTH, configure_type
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -11,13 +11,14 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
-plt.rcParams.update({"font.family":"DejaVu Sans", "pdf.fonttype":42,
-                     "font.size":10.5, "text.color":"#192d38"})
+configure_type()
+# Coordinates use the original 12-inch canvas. Scale all text to final PDF points.
+placement_scale = PAGE_WIDTH / 864
 fig = plt.figure(figsize=(12, 8.5), facecolor="white")
 ink, accent, gray = "#192d38", "#007f78", "#566b76"
 
 def label(x,y,text,size=9,**options):
-    fig.text(x,y,text,fontsize=size*1.36,va="center",**options)
+    fig.text(x,y,text,fontsize=max(8, min(size, 12)) / placement_scale,va="center",**options)
 
 def axis(x,y,w,h,projection=None):
     return fig.add_axes([x,y,w,h],projection=projection)
@@ -48,7 +49,7 @@ def scale(x,y,w,cmap,ticks,limits,labels):
     ax.imshow(np.linspace(0,1,256)[None,:],cmap=cmap,aspect="auto",
               extent=[*limits,0,1])
     ax.set_yticks([])
-    ax.set_xticks(ticks,labels,fontsize=10.8)
+    ax.set_xticks(ticks,labels,fontsize=8/placement_scale)
     ax.tick_params(length=2,pad=2,color=gray)
     for spine in ax.spines.values(): spine.set_visible(False)
 
@@ -95,16 +96,16 @@ def pair(x,y,left,right,w,h):
 def group_label(x,y,name):
     label(x,y-.009,name,9.5)
 
-label(.016,.972,"A",PANEL_SIZE / (1.36 * 481.895 / 864),weight="bold")
+label(.016,.972,"a",PANEL_SIZE,weight="bold")
 frame(.417,.658,.323,.32,"#f3f8f6","#9dbdb3")
 for x,t in [(.112,"Gene expression"),(.31,"Program score"),(.578,"Geographically weighted regression")]:
-    center(x,.949,t,10)
+    center(x,.939,t,8.4)
 # Inputs: expression values and coordinates refer to the same tissue spots.
 rows=np.arange(focal-3,focal+4)
 ax=axis(.038,.728,.116,.181)
 ax.imshow(genes[rows],cmap="viridis",norm=score_scale,aspect="auto")
 ax.set_xticks([]);ax.set_yticks([3],["s"])
-ax.set_xlabel("Genes",fontsize=10.8);ax.set_ylabel("Spots",fontsize=10.8)
+ax.set_xlabel("Genes",fontsize=8/placement_scale);ax.set_ylabel("Spots",fontsize=8/placement_scale)
 ax.add_patch(Rectangle((-.48,2.51),2.96,.98,fill=False,ec="#e26e22",lw=1.6))
 connector(.159,.828,.208,.828)
 ax=axis(.208,.70,.180,.228)
@@ -114,7 +115,7 @@ connector(.382,.825,.416,.825)
 ax=axis(.423,.763,.128,.155)
 ids=neighbors[focal]
 spots(ax,xy[ids],score[ids],int(np.where(ids==focal)[0][0]),80)
-center(.484,.745,"Local neighborhood",9)
+center(.484,.745,"Local\nneighborhood",8)
 ax=axis(.555,.729,.172,.211,"3d")
 xx,yy=np.meshgrid(np.linspace(-2,2,6),np.linspace(-2,2,6))
 b,bu,bv=coefs[focal]
@@ -123,9 +124,10 @@ ax.plot_surface(xx,yy,b+bu*xx+bv*yy,color="#8dd5c1",alpha=.43,
 ax.scatter(u[ids],v[ids],score[ids],c=score[ids],cmap="viridis",norm=score_scale,s=14,depthshade=False)
 ax.set(xlabel="$u_{\\mathrm{tissue}}$",ylabel="$v_{\\mathrm{tissue}}$",zlabel="S",xticks=[],yticks=[],zticks=[])
 for a in (ax.xaxis,ax.yaxis,ax.zaxis): a.labelpad=-10
+for axis3d in (ax.xaxis, ax.yaxis, ax.zaxis): axis3d.label.set_size(8/placement_scale)
 ax.set_facecolor("#f3f8f6")
 ax.view_init(22,-62)
-center(.578,.687,r"$S_i=\beta_0(s)+\beta_u(s)u_{\mathrm{tissue},i}+\beta_v(s)v_{\mathrm{tissue},i}+\epsilon_i$",9.5)
+center(.577,.677,r"$S_i=\beta_0(s)+\beta_u(s)u_{\mathrm{tissue},i}+\beta_v(s)v_{\mathrm{tissue},i}+\epsilon_i$",9.5)
 connector(.745,.824,.78,.824)
 ax=axis(.769,.75,.097,.169)
 ax.set(xlim=[-.16,1.2],ylim=[-.13,1.1],aspect="equal")
@@ -133,13 +135,13 @@ ax.axis("off"); endpoint=vec[focal]/np.linalg.norm(vec[focal])
 ax.plot([0,1.13],[0,0],color=gray,lw=.8);ax.plot([0,0],[0,.96],color=gray,lw=.8)
 ax.plot([endpoint[0],endpoint[0],0],[0,endpoint[1],endpoint[1]],ls=":",c=gray)
 ax.annotate("",xy=endpoint,xytext=(0,0),arrowprops=dict(arrowstyle="-|>",color=accent,lw=2))
-ax.text(.46,-.13,r"$\beta_u$",size=10.5);ax.text(-.15,.23,r"$\beta_v$",size=10.5)
-center(.810,.723,"CoSR vector",9)
+ax.text(.46,-.13,r"$\beta_u$",size=8/placement_scale);ax.text(-.15,.23,r"$\beta_v$",size=8/placement_scale)
+center(.810,.726,"CoSR\nvector",8)
 ax=axis(.874,.749,.118,.174)
 ax.scatter(*xy.T,c=magnitude,cmap="magma",s=45,lw=0)
 ax.set_aspect("equal");ax.axis("off")
-center(.93,.723,"CoSR magnitude",9)
-center(.933,.681,r"$\sqrt{\beta_u^2+\beta_v^2}$",11)
+center(.93,.726,"CoSR\nmagnitude",8)
+center(.933,.661,r"$\sqrt{\beta_u^2+\beta_v^2}$",11)
 
 # Panel B uses a single synthetic tissue geometry. Each row is a spot.
 from matplotlib.colors import TwoSlopeNorm
@@ -172,11 +174,10 @@ def bar_key(x0,y0,width,cmap,labels=("Low","High")):
     scale(x0,y0,width,cmap,[0,1],[0,1],labels)
 def small_title(x0,y0,txt):
     label(x0,y0,txt,9.4)
-def heading(x,y,letter,title):
-    label(x,y,letter,PANEL_SIZE / (1.36 * 481.895 / 864),weight="bold")
-    label(x+.032,y,title,8.4)
-heading(.016,.616,"B","CoSR magnitude at expression-defined boundaries")
-heading(.495,.616,"C","CoSR peaks where ECM scores change most rapidly")
+def heading(x, y, letter):
+    label(x, y, letter, PANEL_SIZE, weight="bold")
+heading(.016,.616,"b")
+heading(.495,.616,"c")
 # Expression-derived mouse domain, independent of CoSR.
 mouse=1+.9*np.tanh(4.8*(.54-np.sqrt((x+.12)**2+(1.28*y)**2)))
 smoothed=mouse[near[:,:18]].mean(axis=1)
@@ -184,10 +185,10 @@ domain=smoothed>=np.quantile(smoothed,.70)
 mouse_mag=length(mouse)
 ax=map_ax((.000,.357,.28,.194),mouse_mag,"magma",Normalize(0,mouse_mag.max()))
 ax.tricontour(x,y,domain.astype(float),levels=[.5],colors=["#00877a"],linewidths=1.8)
-bar_key(.298,.421,.134,"magma")
-center(.365,.455,"CoSR magnitude",8.1)
-fig.add_artist(Line2D([.287,.315],[.375,.375],transform=fig.transFigure,color="#00877a",lw=1.7))
-label(.322,.375,"Expression-defined\nboundary",7.4)
+bar_key(.298,.462,.134,"magma")
+center(.365,.506,"CoSR magnitude",8.1)
+fig.add_artist(Line2D([.287,.315],[.357,.357],transform=fig.transFigure,color="#00877a",lw=1.7))
+label(.319,.357,"Expression-defined\nboundary",7.4)
 steep=2+.7*np.tanh(5*(x-.18*y))
 steep+=2-steep.mean()
 mag=length(steep)
@@ -198,8 +199,8 @@ for cx,field,cmap,name,norm in [
     map_ax((cx-.107,.354,.214,.177),field,cmap,norm)
     bar_key(cx-.073,.331,.146,cmap)
 connector(.714,.443,.758,.443)
-heading(.016,.269,"D","Epithelial stress after adjustment for shared spatial patterns")
-heading(.495,.269,"E","Spatial overlap of ECM activity and senescence–ECM coupling")
+heading(.016,.269,"d")
+heading(.495,.269,"e")
 others=[2+np.tanh(3.4*(x-.22*y+offset)) for offset in [-.20,-.10,0,.10,.20]]
 template=np.median([robust(length(f)/f.std()) for f in others],axis=0)
 epi=others[2]+1.6*np.exp(-((x-.64)**2/.07+(y+.31)**2/.06))
@@ -211,7 +212,7 @@ res=obs-fit
 limit=max(np.max(abs(template)),np.max(abs(res)))
 norm=TwoSlopeNorm(0,-limit,limit)
 for xx,z,name in [(.033,template,"Shared template"),
-                  (.249,res,"Epithelial-specific CoSR residual")]:
+                  (.249,res,"Epithelial-specific\nCoSR residual")]:
     center(xx+.105,.221,name,7.8)
     map_ax((xx,.056,.210,.154),z,"PuOr_r",norm,size=25)
 scale(.143,.037,.193,"PuOr_r",[0,.5,1],[0,1],["−","0","+"])
@@ -238,4 +239,17 @@ center(.6515,.133,"+",13);connector(.807,.133,.834,.133)
 label(.538,.039,"●",9,color="#eb9c39");label(.554,.039,"ECM-active",8)
 fig.add_artist(Line2D([.724,.751],[.039,.039],transform=fig.transFigure,color="#007c71",lw=1.7))
 label(.760,.039,"Coupling-active",8)
-fig.savefig(ROOT.parent / "figures/main/Figure1.pdf", facecolor="white")
+# Set the s tick and the formula symbol labels at the same final reading size.
+for axes in fig.axes:
+    axes.tick_params(labelsize=8 / placement_scale)
+# The exported page has the manuscript width, so figure type is measurable at 100%.
+from io import BytesIO
+import pymupdf
+buffer = BytesIO()
+fig.savefig(buffer, format="pdf", facecolor="white")
+with pymupdf.open(stream=buffer.getvalue(), filetype="pdf") as source, pymupdf.open() as out:
+    page = out.new_page(width=PAGE_WIDTH, height=PAGE_WIDTH * 8.5 / 12)
+    page.show_pdf_page(page.rect, source, 0)
+    out.save(ROOT.parent / "figures/main/Figure1.pdf", deflate=True)
+
+
