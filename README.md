@@ -78,7 +78,7 @@ The full R workflow from the HDF5 inputs and the additional lung steps have yet 
 
 ### Assemble the publication layouts
 
-The six final PDFs used in the manuscript are in [figures/main/](figures/main/). To regenerate them in the journal layout, run the commands below using the files supplied in this repository. To reproduce a specific panel, see [Redraw individual panels](#redraw-individual-panels).
+The six final PDFs used in the manuscript are in [figures/main/](figures/main/). To regenerate them in the journal layout, run the commands below using the files supplied in this repository. To rebuild a figure from its source files, see [Rebuild Figures 2 to 6](#rebuild-figures-2-to-6).
 
 Install the Arial font family locally, then run:
 
@@ -87,17 +87,17 @@ python -m pip install numpy pandas scipy matplotlib pillow pymupdf fonttools
 python assembly/build_figures.py
 ```
 
-For Figures 2–6, [assembly/inputs/](assembly/inputs/) contains the authors’ original figures with the panels already arranged. The [assembly script](assembly/build_figures.py) reuses the tissue maps from those figures, redraws statistical panels from the [released tables](source_data/), and arranges the panels at the final publication width of 170 mm. It draws Figure 1 separately with the [schematic script](assembly/draw_figure1_v18.py).
+For Figures 2–6, [assembly/inputs/](assembly/inputs/) contains the authors’ original figures with the panels already arranged. The [assembly script](assembly/build_figures.py) reuses the tissue maps from those figures, redraws statistical panels from the [released tables](source_data/), and formats each figure for publication at 170 mm wide. It draws Figure 1 separately with the [schematic script](assembly/draw_figure1_v18.py).
 
 For supplementary figures, run `python assembly/supplementary_figures.py`. [Supplementary figure script](assembly/supplementary_figures.py)
 
-### Redraw individual panels
+### Rebuild Figures 2 to 6
 
-The [panel scripts](source_scripts/) use the [released results](source_data/) to redraw individual panels. If you assemble these outputs yourself, panel sizes, spacing, and label positions may differ from the final PDFs.
+The [figure scripts](source_scripts/) save each figure with its maps and plots already arranged. Spacing and label positions may differ from the journal layouts in [figures/main/](figures/main/).
 
-For Figure 2, use the [layout script](source_scripts/build_figure2_final_layout.py) and [text-adjustment script](source_scripts/build_figure2_normal_text.py) with the [released panel inputs](source_data/mob/figure2_panels/). The conversion to the widened intermediate image remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
+For Figure 2, the [layout script](source_scripts/build_figure2_final_layout.py) combines the [nine source images for A–I](source_data/mob/figure2_panels/) into one PNG. The [text-adjustment script](source_scripts/build_figure2_normal_text.py) uses a widened copy of that image. The step that creates this copy remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
 
-For Figure 3, copy the mouse dataset's `spatial/tissue_lowres_image.png` to `source_data/mob/tissue_lowres_image.png`. Then install the dependencies and run [the Figure 3 script](source_scripts/build_figure3_complete.py).
+For Figure 3, copy the mouse dataset's `spatial/tissue_lowres_image.png` to `source_data/mob/tissue_lowres_image.png`. Then install the dependencies and run [the Figure 3 script](source_scripts/build_figure3_complete.py). It saves the complete figure as both PNG and PDF.
 
 ```bash
 python -m pip install numpy pandas scipy matplotlib
@@ -116,7 +116,7 @@ The scripts for [Figure 4](source_scripts/build_figure4_TD013_shared_scale.py), 
 
 For Figure 6E–G, also copy the section's `spatial/tissue_positions_list.csv` and `spatial/scalefactors_json.json` alongside its PNG.
 
-After preparing those inputs, install the dependencies and run the script for the figure you want to redraw.
+After preparing those inputs, run the commands for the figure you want to rebuild. Each Figure 4–6 script saves a combined PNG and a smaller preview.
 
 ```bash
 python -m pip install numpy pandas matplotlib pillow pyreadr
