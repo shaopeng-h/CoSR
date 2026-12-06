@@ -78,7 +78,7 @@ The full R workflow from the HDF5 inputs and the additional lung steps have yet 
 
 ### Assemble the publication layouts
 
-Generate all six PDFs directly from the [included materials](assembly/inputs/). To redraw a specific panel, see [Redraw individual panels](#redraw-individual-panels).
+The six final PDFs used in the manuscript are in [figures/main/](figures/main/). To regenerate them in the journal layout, run the commands below using the files supplied in this repository. To reproduce a specific panel, see [Redraw individual panels](#redraw-individual-panels).
 
 Install the Arial font family locally, then run:
 
@@ -87,13 +87,15 @@ python -m pip install numpy pandas scipy matplotlib pillow pymupdf fonttools
 python assembly/build_figures.py
 ```
 
-[The assembly script](assembly/build_figures.py) writes six 170 mm-wide PDFs to [figures/main/](figures/main/). It draws Figure 1 with the [schematic script](assembly/draw_figure1_v18.py) and assembles Figures 2–6 from the saved inputs and [released tables](source_data/).
+For Figures 2–6, [assembly/inputs/](assembly/inputs/) contains the authors’ original figures with the panels already arranged. The [assembly script](assembly/build_figures.py) reuses the tissue maps from those figures, redraws statistical panels from the [released tables](source_data/), and arranges the panels at the final publication width of 170 mm. It draws Figure 1 separately with the [schematic script](assembly/draw_figure1_v18.py).
 
 For supplementary figures, run `python assembly/supplementary_figures.py`. [Supplementary figure script](assembly/supplementary_figures.py)
 
 ### Redraw individual panels
 
-The [panel scripts](source_scripts/) use the published results in [source data](source_data/). For Figure 2, use the [layout script](source_scripts/build_figure2_final_layout.py) and [text-adjustment script](source_scripts/build_figure2_normal_text.py) with the [released panel inputs](source_data/mob/figure2_panels/). The conversion to the widened intermediate image remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
+The [panel scripts](source_scripts/) use the [released results](source_data/) to redraw individual panels. If you assemble these outputs yourself, panel sizes, spacing, and label positions may differ from the final PDFs.
+
+For Figure 2, use the [layout script](source_scripts/build_figure2_final_layout.py) and [text-adjustment script](source_scripts/build_figure2_normal_text.py) with the [released panel inputs](source_data/mob/figure2_panels/). The conversion to the widened intermediate image remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
 
 For Figure 3, copy the mouse dataset's `spatial/tissue_lowres_image.png` to `source_data/mob/tissue_lowres_image.png`. Then install the dependencies and run [the Figure 3 script](source_scripts/build_figure3_complete.py).
 
