@@ -83,13 +83,29 @@ End-to-end R runs from the downloaded HDF5 matrices and independent reruns of th
 
 ## Build the manuscript figures
 
-### Redraw individual panels
+### Assemble the publication layouts
 
-The [panel scripts](source_scripts/) use the published results in [source data](source_data/). For Figure 2, use the [layout script](source_scripts/build_figure2_final_layout.py) and [text-adjustment script](source_scripts/build_figure2_normal_text.py) with the [released panel inputs](source_data/mob/figure2_panels/). The conversion to the widened intermediate image remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
+To generate the six main-figure PDFs, run [`assembly/build_figures.py`](assembly/build_figures.py) directly with the materials included in this repository. The saved inputs are sufficient for assembly. To redraw individual panels, see [Redraw individual panels](#redraw-individual-panels) below.
 
-For Figure 3, copy the mouse dataset's `spatial/tissue_lowres_image.png` to `source_data/mob/tissue_lowres_image.png`. After installing the panel dependencies, run [the Figure 3 script](source_scripts/build_figure3_complete.py) from the repository root.
+Install the Arial font family locally and run these commands from the repository root.
 
 ```bash
+python -m pip install numpy pandas scipy matplotlib pillow pymupdf fonttools
+python assembly/build_figures.py
+```
+
+The script uses [saved assembly inputs](assembly/inputs/) and [released summary and spot-level tables](source_data/). It writes six 170 mm-wide PDFs to [figures/main/](figures/main/). Figure 1 uses the [deterministic schematic script](assembly/draw_figure1_v18.py). The tissue-map assembly preserves the source field pixels, including the percentage annotations in the saved Figure 5 tiles.
+
+Run `python assembly/supplementary_figures.py` with the [supplementary figure script](assembly/supplementary_figures.py). Supplementary Figure 1 uses the original map sheet. Supplementary Figures 2 and 3 use the per-spot alignment values and the observed and matched random program tables, respectively. Supplementary Figure 3 uses 18 equal-width bins shared by the four programs in each row.
+
+### Redraw individual panels
+
+The [panel scripts](source_scripts/) use the published results in [source data](source_data/). Run the commands below from the repository root. For Figure 2, use the [layout script](source_scripts/build_figure2_final_layout.py) and [text-adjustment script](source_scripts/build_figure2_normal_text.py) with the [released panel inputs](source_data/mob/figure2_panels/). The conversion to the widened intermediate image remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
+
+For Figure 3, copy the mouse dataset's `spatial/tissue_lowres_image.png` to `source_data/mob/tissue_lowres_image.png`. Then install the dependencies and run [the Figure 3 script](source_scripts/build_figure3_complete.py).
+
+```bash
+python -m pip install numpy pandas scipy matplotlib
 python source_scripts/build_figure3_complete.py --input-dir source_data/mob --output-dir outputs/figure3
 ```
 
@@ -103,20 +119,18 @@ The scripts for [Figure 4](source_scripts/build_figure4_TD013_shared_scale.py), 
 | Figure 5E | TD022 | [V10T03-280-D1](source_data/lung_sections/V10T03-280-D1/) |
 | Figure 6E–G | TD032A | [V10T03-281-C1](source_data/lung_sections/V10T03-281-C1/) |
 
-For Figure 6E–G, also copy the section's `spatial/tissue_positions_list.csv` and `spatial/scalefactors_json.json` alongside its PNG. The [Figure 6 supporting tables](source_data/figure6_support/) provide section- and biological-unit-level correlations for panel B, stage summaries for C, Jaccard overlap summaries for D and the TD032A map summary for E–G. The scatterplot input [`source_data/Fig6C_reconstructed_source_values.csv`](source_data/Fig6C_reconstructed_source_values.csv) corresponds to panel B in the manuscript.
+For Figure 6E–G, also copy the section's `spatial/tissue_positions_list.csv` and `spatial/scalefactors_json.json` alongside its PNG.
 
-### Assemble the publication layouts
-
-Install the Arial font family locally and run these commands from the repository root.
+After preparing those inputs, install the dependencies and run the script for the figure you want to redraw.
 
 ```bash
-python -m pip install numpy pandas scipy matplotlib pillow pymupdf fonttools
-python assembly/build_figures.py
+python -m pip install numpy pandas matplotlib pillow pyreadr
+python source_scripts/build_figure4_TD013_shared_scale.py --input-dir source_data --out-dir outputs/figure4
+python source_scripts/build_figure5_three_profiles.py --input-dir source_data --out-dir outputs/figure5
+python source_scripts/build_figure6_complete.py --input-dir source_data --out-dir outputs/figure6
 ```
 
-[The assembly script](assembly/build_figures.py) uses [saved assembly inputs](assembly/inputs/) and [released summary and spot-level tables](source_data/). It writes six 170 mm-wide PDFs to [figures/main/](figures/main/). Figure 1 uses the [deterministic schematic script](assembly/draw_figure1_v18.py). The tissue-map assembly preserves the source field pixels, including the percentage annotations in the saved Figure 5 tiles.
-
-Run `python assembly/supplementary_figures.py` with the [supplementary figure script](assembly/supplementary_figures.py). Supplementary Figure 1 uses the original map sheet. Supplementary Figures 2 and 3 use the per-spot alignment values and the observed and matched random program tables, respectively. Supplementary Figure 3 uses 18 equal-width bins shared by the four programs in each row.
+The [Figure 6 supporting tables](source_data/figure6_support/) provide section- and biological-unit-level correlations for panel B, stage summaries for C, Jaccard overlap summaries for D and the TD032A map summary for E–G. The scatterplot input [`source_data/Fig6C_reconstructed_source_values.csv`](source_data/Fig6C_reconstructed_source_values.csv) corresponds to panel B in the manuscript.
 
 ## Code use
 
