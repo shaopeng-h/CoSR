@@ -6,7 +6,6 @@ This repository contains the R workflows for estimating coordinate-associated sp
 
 | File or directory | Role in reproduction |
 | --- | --- |
-| [`run_upstream.py`](run_upstream.py) | Starts the mouse or lung analysis and checks a newly generated result table. |
 | [`install_dependencies.R`](install_dependencies.R) and [`compare_checkpoint.py`](compare_checkpoint.py) | Install the R dependencies and compare an analysis output with the released reference data. |
 | [`analysis/mob_workflow/`](analysis/mob_workflow/) and [`analysis/lung_workflow/`](analysis/lung_workflow/) | Numbered R scripts for the mouse and lung experiments, including the downstream lung analyses. |
 | [`data_lung_fibrosis_Franzen/hs_visium_metadata.tsv`](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) | Bundled lung sample metadata used to match the downloaded sections to the experiment. |
@@ -28,49 +27,47 @@ Rscript install_dependencies.R
 python -m pip install pandas numpy
 ```
 
-From the repository root, use [`run_upstream.py`](run_upstream.py) to execute the numbered R scripts listed below. Its second argument is the data directory, which contains the workflow inputs and receives the generated results and `runtime_session.txt`. Use a data directory without existing outputs for that workflow.
+Run the numbered scripts with `Rscript` from the repository root. Set `COSR_CODE_ROOT` to the checkout root and `COSR_WORK_ROOT` to the directory containing the experiment inputs. The R scripts write their results under that data root. Use an output location without prior results when rerunning from scratch, because some scripts recreate their output directories.
+
+```powershell
+$env:COSR_CODE_ROOT = (Get-Location).Path
+# Change the placeholder to the directory that contains the experiment inputs.
+$env:COSR_WORK_ROOT = "<data-directory>"
+```
 
 ### Mouse olfactory bulb
 
 The mouse workflow reads the filtered HDF5 matrix from `data_10x_mOB/` under the data directory, and the tissue positions, scale factors and low-resolution image from `data_10x_mOB/spatial/`.
 
+Run the scripts in the [numbered mouse workflow](analysis/mob_workflow/) in this order.
+
 ```powershell
-python run_upstream.py mob "<data-directory>"
+Rscript analysis/mob_workflow/01_10x_mOB_preprocessing.R
+Rscript analysis/mob_workflow/02_10x_mOB_multi_bandwidth_CoSR_screening.R
+Rscript analysis/mob_workflow/03_10x_Histology_aligned_local_CoSR_v2.R
+Rscript analysis/mob_workflow/04_10x_mOB_CoSR_v2_transition_zone_biology_per_module_edge.R
+Rscript analysis/mob_workflow/05_10x_mOB_CoSR_vector_gradient_alignment.R
 ```
-
-[The mouse workflow](analysis/mob_workflow/) runs these scripts in order.
-
-| Step | Repository script | Analysis |
-| --- | --- | --- |
-| 01 | [Preprocessing](analysis/mob_workflow/01_10x_mOB_preprocessing.R) | Prepare the Visium expression and spatial data. |
-| 02 | [Multi-bandwidth screening](analysis/mob_workflow/02_10x_mOB_multi_bandwidth_CoSR_screening.R) | Screen CoSR across bandwidths. |
-| 03 | [Histology-aligned local CoSR](analysis/mob_workflow/03_10x_Histology_aligned_local_CoSR_v2.R) | Calculate local CoSR for marker modules. |
-| 04 | [Transition-zone analysis](analysis/mob_workflow/04_10x_mOB_CoSR_v2_transition_zone_biology_per_module_edge.R) | Analyze transitions by module and domain edge. |
-| 05 | [Vector–gradient alignment](analysis/mob_workflow/05_10x_mOB_CoSR_vector_gradient_alignment.R) | Compare CoSR vectors with expression gradients. |
 
 Released mouse tables and Figure 2 panel inputs are in [source_data/mob/](source_data/mob/). The workflow generates the analysis panels and data for Figures 2–3. See the figure-building section for rebuilding the manuscript layouts from saved inputs.
 
 ### Human lung
 
-The lung workflow reads the extracted Space Ranger archive from `data_lung_fibrosis_Franzen/hs_visium_spaceranger_output/` under the data directory. Each section retains its original folder hierarchy, including its `filtered_feature_bc_matrix.h5` and `spatial/` directory. The runner copies the [bundled metadata](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) into the input folder if needed and checks that each of the 25 metadata IDs has exactly one filtered matrix.
+The lung workflow reads the extracted Space Ranger archive from `data_lung_fibrosis_Franzen/hs_visium_spaceranger_output/` under the data directory. Each section retains its original folder hierarchy, including its `filtered_feature_bc_matrix.h5` and `spatial/` directory. Copy the [bundled metadata](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) to `data_lung_fibrosis_Franzen/hs_visium_metadata.tsv` under the data directory. Include the filtered matrix for each of the 25 metadata IDs.
+
+Run the scripts in the [numbered lung workflow](analysis/lung_workflow/) in this order.
 
 ```powershell
-python run_upstream.py lung "<data-directory>"
+Rscript analysis/lung_workflow/01_lung_fibrosis_preprocessing.R
+Rscript analysis/lung_workflow/02_lung_fibrosis_program_CoSR_v2.R
+Rscript analysis/lung_workflow/03_lung_fibrosis_CoSR_pathological_remodeling_biology.R
 ```
-
-[The lung workflow](analysis/lung_workflow/) starts with these three steps.
-
-| Step | Repository script | Analysis |
-| --- | --- | --- |
-| 01 | [Preprocessing](analysis/lung_workflow/01_lung_fibrosis_preprocessing.R) | Prepare all 25 sections. |
-| 02 | [Program-level CoSR](analysis/lung_workflow/02_lung_fibrosis_program_CoSR_v2.R) | Calculate CoSR by program. |
-| 03 | [Pathological remodeling](analysis/lung_workflow/03_lung_fibrosis_CoSR_pathological_remodeling_biology.R) | Summarize remodeling at section and biological-unit levels. |
 
 See the released [section-level table](source_data/section_level_CoSR_remodeling_metrics_primary.csv), [biological-unit table](source_data/biological_unit_CoSR_remodeling_metrics_primary.csv) and [stage summary](source_data/stage_summary_CoSR_remodeling_primary.csv). These outputs provide the basis for much of the analysis in Figures 4–5 and for the downstream analyses below.
 
 #### Continue the lung analyses
 
-Run the downstream scripts with `Rscript` from the repository root. Set `COSR_CODE_ROOT` to the repository root and `COSR_WORK_ROOT` to the data directory containing the outputs from steps 01–03. Run steps 04 and 05 after the upstream run, step 05b after step 05, and follow the order shown for the Figure 6 scripts.
+Use the same paths as steps 01–03. Run steps 04 and 05 after step 03, and step 05b after step 05. The Figure 6 scripts use the results of these analyses.
 
 | Step | Script | Inputs and outputs |
 | --- | --- | --- |
@@ -92,7 +89,7 @@ Outputs are written under `newresults_lung_fibrosis_Franzen/` in the data direct
 
 ### Check the reproduced results
 
-The runner calls [`compare_checkpoint.py`](compare_checkpoint.py) on the newly generated table. Comparisons use unique keys, matching missing-value positions, a relative tolerance of `1e-6` and an absolute tolerance of `1e-8`.
+To compare a newly generated table, run [`compare_checkpoint.py`](compare_checkpoint.py) on the newly generated table. Comparisons use unique keys, matching missing-value positions, a relative tolerance of `1e-6` and an absolute tolerance of `1e-8`.
 
 | Workflow | Checkpoint table | Coverage |
 | --- | --- | --- |
