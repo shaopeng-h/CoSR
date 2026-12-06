@@ -2,17 +2,6 @@
 
 This repository contains the R workflows for estimating coordinate-associated spatial rate (CoSR) from spatial gene expression, the Python scripts for constructing manuscript figures, and the result tables for the mouse olfactory bulb and human lung analyses. The first public release is [v1.0](https://github.com/shaopeng-h/CoSR/releases/tag/v1.0). The six assembled PDFs are available in [Main figures](figures/main/).
 
-## Repository guide
-
-| File or directory | Role in reproduction |
-| --- | --- |
-| [`install_dependencies.R`](install_dependencies.R) | Install the R dependencies. |
-| [`analysis/mob_workflow/`](analysis/mob_workflow/) and [`analysis/lung_workflow/`](analysis/lung_workflow/) | Numbered R scripts for the mouse and lung experiments, including the downstream lung analyses. |
-| [`data_lung_fibrosis_Franzen/hs_visium_metadata.tsv`](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) | Bundled lung sample metadata used to match the downloaded sections to the experiment. |
-| [`source_data/`](source_data/) | Released analysis tables and saved inputs for drawing panels. |
-| [`source_scripts/`](source_scripts/) | Python scripts for redrawing individual manuscript panels from released results. |
-| [`assembly/`](assembly/) and [`figures/main/`](figures/main/) | Figure-layout code and saved assembly inputs, plus the six published PDFs. |
-
 ## Data sources
 
 - **Mouse olfactory bulb.** The Adult Mouse Olfactory Bulb Visium dataset released by 10x Genomics in March 2022 supplies the expression matrix, spatial coordinates and histology image. [10x Genomics dataset](https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -67,25 +56,28 @@ See the released [section-level table](source_data/section_level_CoSR_remodeling
 
 #### Continue the lung analyses
 
-Use the same paths as steps 01–03. Run steps 04 and 05 after step 03, and step 05b after step 05. The Figure 6 scripts use the results of these analyses.
+Use the same paths as steps 01–03. Choose the analysis you want to reproduce. Outputs are written under `newresults_lung_fibrosis_Franzen/` in the data directory.
 
-| Step | Script | Inputs and outputs |
-| --- | --- | --- |
-| 04 | [Program specificity](analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R) | Uses preprocessed expression and results from steps 02–03 to compare observed programs with matched random gene sets. See the [released program-level statistics](source_data/real_and_null_program_level_statistics.csv). |
-| 05 | [Epithelial-stress residuals and local senescence–ECM coupling](analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R) | Uses step 03 spot metrics and writes section-specific RDS files under `05_CoSR_vs_STExplorer_coupling/spot_metrics_by_sample/`. |
-| 05b | [Spatial overlap](analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R) | Uses step 05 results and healthy-control 95th-percentile thresholds to produce section-, biological-unit- and stage-level tables, including Jaccard overlap summaries. |
-| 05c–05e | [TD032A panels](analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R), [summary panels](analysis/lung_workflow/05d_Figure6_refine_summary_panels.R) and [panel C](analysis/lung_workflow/05e_Figure6_finalize_panel_C.R) | Calculates and refines the results used in the Figure 6 panels. |
+- **Test program specificity (04).** After step 03, run the [program specificity script](analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R). It uses preprocessed expression and results from steps 02–03 to compare the observed programs with matched random gene sets. See the [released program-level statistics](source_data/real_and_null_program_level_statistics.csv).
 
-```bash
-Rscript analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R
-Rscript analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R
-Rscript analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R
-Rscript analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R
-Rscript analysis/lung_workflow/05d_Figure6_refine_summary_panels.R
-Rscript analysis/lung_workflow/05e_Figure6_finalize_panel_C.R
-```
+  ```sh
+  Rscript analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R
+  ```
 
-Outputs are written under `newresults_lung_fibrosis_Franzen/` in the data directory.
+- **Measure local coupling and spatial overlap (05 and 05b).** Run the [coupling script](analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R) on the step 03 spot metrics to calculate epithelial-stress residuals and local senescence–ECM coupling. Then run the [spatial overlap script](analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R) on the step 05 results to generate overlap tables, including Jaccard summaries.
+
+  ```sh
+  Rscript analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R
+  Rscript analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R
+  ```
+
+- **Reproduce the Figure 6 analyses (05c–05e).** Complete steps 04, 05 and 05b first. Then run the scripts for the [TD032A panels](analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R), [summary panels](analysis/lung_workflow/05d_Figure6_refine_summary_panels.R) and [panel C](analysis/lung_workflow/05e_Figure6_finalize_panel_C.R) in the order shown.
+
+  ```sh
+  Rscript analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R
+  Rscript analysis/lung_workflow/05d_Figure6_refine_summary_panels.R
+  Rscript analysis/lung_workflow/05e_Figure6_finalize_panel_C.R
+  ```
 
 End-to-end R runs from the downloaded HDF5 matrices and independent reruns of the documented downstream lung commands remain unverified for this release.
 
