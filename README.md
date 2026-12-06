@@ -26,18 +26,16 @@ Run commands from the root of your CoSR checkout. Use Python 3 and R with `Rscri
 ```powershell
 Rscript install_dependencies.R
 python -m pip install pandas numpy
-$work = Join-Path (Get-Location).Path "cosr_work"
-New-Item -ItemType Directory -Path $work -Force | Out-Null
 ```
 
-`$work` is a local folder you create for downloaded inputs and newly generated results. Set it to any fresh local directory if you prefer to keep those files outside the checkout. [`run_upstream.py`](run_upstream.py) takes the workflow name and this directory as arguments, sets `COSR_CODE_ROOT` and `COSR_WORK_ROOT` for the R scripts, and writes `runtime_session.txt` in the workspace. It stops if the selected workflow's `processed_data_*` or `newresults_*` directory already exists because some historical stages replace their output directories.
+From the repository root, use [`run_upstream.py`](run_upstream.py) to execute the numbered R scripts listed below. Its second argument is the data directory, which contains the workflow inputs and receives the generated results and `runtime_session.txt`. Use a data directory without existing outputs for that workflow.
 
 ### Mouse olfactory bulb
 
-Here and below, `WORK/` means the local folder stored in `$work`. Place the filtered HDF5 expression matrix in `WORK/data_10x_mOB/`. Put the tissue positions file, `scalefactors_json.json` and `tissue_lowres_image.png` directly in its `spatial/` subdirectory.
+The mouse workflow reads the filtered HDF5 matrix from `data_10x_mOB/` under the data directory, and the tissue positions, scale factors and low-resolution image from `data_10x_mOB/spatial/`.
 
 ```powershell
-python run_upstream.py mob $work
+python run_upstream.py mob "<data-directory>"
 ```
 
 [The mouse workflow](analysis/mob_workflow/) runs these scripts in order.
@@ -54,10 +52,10 @@ Released mouse tables and Figure 2 panel inputs are in [source_data/mob/](source
 
 ### Human lung
 
-Extract the Space Ranger archive under `WORK/data_lung_fibrosis_Franzen/hs_visium_spaceranger_output/`. Preserve the sample directories and the original folder hierarchy, including each section's `filtered_feature_bc_matrix.h5` and `spatial/` directory. The runner copies the [bundled metadata](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) into the input folder if needed and checks that each of the 25 metadata IDs has exactly one filtered matrix.
+The lung workflow reads the extracted Space Ranger archive from `data_lung_fibrosis_Franzen/hs_visium_spaceranger_output/` under the data directory. Each section retains its original folder hierarchy, including its `filtered_feature_bc_matrix.h5` and `spatial/` directory. The runner copies the [bundled metadata](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) into the input folder if needed and checks that each of the 25 metadata IDs has exactly one filtered matrix.
 
 ```powershell
-python run_upstream.py lung $work
+python run_upstream.py lung "<data-directory>"
 ```
 
 [The lung workflow](analysis/lung_workflow/) starts with these three steps.
@@ -72,12 +70,7 @@ See the released [section-level table](source_data/section_level_CoSR_remodeling
 
 #### Continue the lung analyses
 
-Use the same workspace containing the outputs from steps 01–03. Set the paths in the same PowerShell session, then run the relevant R scripts from the repository root.
-
-```powershell
-$env:COSR_CODE_ROOT = (Get-Location).Path
-$env:COSR_WORK_ROOT = $work
-```
+Run the downstream scripts with `Rscript` from the repository root. Set `COSR_CODE_ROOT` to the repository root and `COSR_WORK_ROOT` to the data directory containing the outputs from steps 01–03. Run steps 04 and 05 after the upstream run, step 05b after step 05, and follow the order shown for the Figure 6 scripts.
 
 | Step | Script | Inputs and outputs |
 | --- | --- | --- |
@@ -86,7 +79,16 @@ $env:COSR_WORK_ROOT = $work
 | 05b | [Spatial overlap](analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R) | Uses step 05 results and healthy-control 95th-percentile thresholds to produce section-, biological-unit- and stage-level tables, including Jaccard overlap summaries. |
 | 05c–05e | [TD032A panels](analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R), [summary panels](analysis/lung_workflow/05d_Figure6_refine_summary_panels.R) and [panel C](analysis/lung_workflow/05e_Figure6_finalize_panel_C.R) | Calculates and refines the results used in the Figure 6 panels. |
 
-For example, run `Rscript analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R` for step 04. Outputs are written under `newresults_lung_fibrosis_Franzen/` in the working directory.
+```bash
+Rscript analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R
+Rscript analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R
+Rscript analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R
+Rscript analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R
+Rscript analysis/lung_workflow/05d_Figure6_refine_summary_panels.R
+Rscript analysis/lung_workflow/05e_Figure6_finalize_panel_C.R
+```
+
+Outputs are written under `newresults_lung_fibrosis_Franzen/` in the data directory.
 
 ### Check the reproduced results
 
