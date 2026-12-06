@@ -6,10 +6,10 @@ This repository contains the R workflows for estimating coordinate-associated sp
 
 | File or directory | Role in reproduction |
 | --- | --- |
-| [`install_dependencies.R`](install_dependencies.R) and [`compare_checkpoint.py`](compare_checkpoint.py) | Install the R dependencies and compare an analysis output with the released reference data. |
+| [`install_dependencies.R`](install_dependencies.R) | Install the R dependencies. |
 | [`analysis/mob_workflow/`](analysis/mob_workflow/) and [`analysis/lung_workflow/`](analysis/lung_workflow/) | Numbered R scripts for the mouse and lung experiments, including the downstream lung analyses. |
 | [`data_lung_fibrosis_Franzen/hs_visium_metadata.tsv`](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) | Bundled lung sample metadata used to match the downloaded sections to the experiment. |
-| [`source_data/`](source_data/) | Released analysis tables, reference checkpoints and saved inputs for drawing panels. |
+| [`source_data/`](source_data/) | Released analysis tables and saved inputs for drawing panels. |
 | [`source_scripts/`](source_scripts/) | Python scripts for redrawing individual manuscript panels from released results. |
 | [`assembly/`](assembly/) and [`figures/main/`](figures/main/) | Figure-layout code and saved assembly inputs, plus the six published PDFs. |
 
@@ -49,7 +49,7 @@ Rscript analysis/mob_workflow/04_10x_mOB_CoSR_v2_transition_zone_biology_per_mod
 Rscript analysis/mob_workflow/05_10x_mOB_CoSR_vector_gradient_alignment.R
 ```
 
-Released mouse tables and Figure 2 panel inputs are in [source_data/mob/](source_data/mob/). The workflow generates the analysis panels and data for Figures 2–3. See the figure-building section for rebuilding the manuscript layouts from saved inputs.
+Released mouse results include the [spot-level CoSR table](source_data/mob/marker_module_CoSR_v2_full.csv). Figure 2 panel inputs are in [source_data/mob/](source_data/mob/). The workflow generates the analysis panels and data for Figures 2–3. See the figure-building section for rebuilding the manuscript layouts from saved inputs.
 
 ### Human lung
 
@@ -87,16 +87,7 @@ Rscript analysis/lung_workflow/05e_Figure6_finalize_panel_C.R
 
 Outputs are written under `newresults_lung_fibrosis_Franzen/` in the data directory.
 
-### Check the reproduced results
-
-To compare a newly generated table, run [`compare_checkpoint.py`](compare_checkpoint.py) on the newly generated table. Comparisons use unique keys, matching missing-value positions, a relative tolerance of `1e-6` and an absolute tolerance of `1e-8`.
-
-| Workflow | Checkpoint table | Coverage |
-| --- | --- | --- |
-| Mouse | [`marker_module_CoSR_v2_full.csv`](source_data/mob/marker_module_CoSR_v2_full.csv) | 28,440 spot, program and bandwidth rows. Compared columns include both vector components, magnitude, program score and local R-squared. |
-| Lung | [`biological_unit_CoSR_remodeling_metrics_primary.csv`](source_data/biological_unit_CoSR_remodeling_metrics_primary.csv) | 170 biological-unit and program rows. Four metrics from step 03 are compared. |
-
-To check a saved result, run `python compare_checkpoint.py` with the dataset name (`mob` or `lung`) and the path to its new CSV. Both comparison commands were tested against the archived reference tables. End-to-end R runs from the downloaded HDF5 matrices and independent reruns of the documented downstream lung commands remain unverified for this release.
+End-to-end R runs from the downloaded HDF5 matrices and independent reruns of the documented downstream lung commands remain unverified for this release.
 
 ## Build the manuscript figures
 
