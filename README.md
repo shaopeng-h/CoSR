@@ -44,7 +44,7 @@ The workflow produces results for Figures 2–3. See the released [mouse results
 
 ### Human lung
 
-The lung workflow reads the extracted Space Ranger archive from `data_lung_fibrosis_Franzen/hs_visium_spaceranger_output/` under the data directory. Each section retains its original folder hierarchy, including its `filtered_feature_bc_matrix.h5` and `spatial/` directory. Copy the [bundled metadata](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) to `data_lung_fibrosis_Franzen/hs_visium_metadata.tsv` under the data directory. Include the filtered matrix for each of the 25 metadata IDs.
+The lung workflow reads the extracted Space Ranger archive from `data_lung_fibrosis_Franzen/hs_visium_spaceranger_output/` under the data directory. Each section retains its original folder hierarchy, including its `filtered_feature_bc_matrix.h5` and `spatial/` directory. Copy the [bundled metadata](data_lung_fibrosis_Franzen/hs_visium_metadata.tsv) to `data_lung_fibrosis_Franzen/hs_visium_metadata.tsv` under the data directory. To rerun the lung analysis, include the filtered matrix for all 25 sections listed in the metadata.
 
 Run the scripts in the [numbered lung workflow](analysis/lung_workflow/) in this order.
 
@@ -56,9 +56,7 @@ Rscript analysis/lung_workflow/03_lung_fibrosis_CoSR_pathological_remodeling_bio
 
 The workflow produces the [section-level table](source_data/section_level_CoSR_remodeling_metrics_primary.csv), [biological-unit table](source_data/biological_unit_CoSR_remodeling_metrics_primary.csv) and [stage summary](source_data/stage_summary_CoSR_remodeling_primary.csv) used in Figures 4–5.
 
-#### Additional lung analyses
-
-Use the same paths as steps 01–03. After step 03, run 04 for the [gene-set comparison](source_data/real_and_null_program_level_statistics.csv), or run 05 followed by 05b for the spatial results. For Figure 6, complete both groups before running 05c–05e. Output is in `newresults_lung_fibrosis_Franzen/`.
+Using the same paths, after step 03, run 04 for the [gene-set comparison](source_data/real_and_null_program_level_statistics.csv), or run 05 followed by 05b for the spatial results. For Figure 6, complete both groups before running 05c–05e. Output is in `newresults_lung_fibrosis_Franzen/`.
 
 ```sh
 # Gene-set comparison
@@ -104,7 +102,7 @@ python -m pip install numpy pandas scipy matplotlib
 python source_scripts/build_figure3_complete.py --input-dir source_data/mob --output-dir outputs/figure3
 ```
 
-The scripts for [Figure 4](source_scripts/build_figure4_TD013_shared_scale.py), [Figure 5](source_scripts/build_figure5_three_profiles.py) and [Figure 6](source_scripts/build_figure6_complete.py) read the published [summary tables](source_data/) and [section-specific spot metrics](source_data/lung_sections/). To redraw the spatial maps, copy each listed section's `spatial/tissue_lowres_image.png` into `source_data/lung_sections/<section ID>/`, alongside the matching CoSR spot-metrics RDS file.
+The scripts for [Figure 4](source_scripts/build_figure4_TD013_shared_scale.py), [Figure 5](source_scripts/build_figure5_three_profiles.py) and [Figure 6](source_scripts/build_figure6_complete.py) read the published [summary tables](source_data/) and [section-specific spot metrics](source_data/lung_sections/). To redraw the spatial maps from the released results, you only need the five sections listed below. Copy each section's `spatial/tissue_lowres_image.png` into `source_data/lung_sections/<section ID>/`, alongside the matching CoSR spot-metrics RDS file.
 
 | Manuscript panel | Tissue | Section ID |
 | --- | --- | --- |
