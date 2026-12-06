@@ -2,6 +2,8 @@
 
 This repository contains the R workflows for estimating coordinate-associated spatial rate (CoSR) from spatial gene expression, the Python scripts for constructing manuscript figures, and the result tables for the mouse olfactory bulb and human lung analyses. The first public release is [v1.0](https://github.com/shaopeng-h/CoSR/releases/tag/v1.0). The six assembled PDFs are available in [Main figures](figures/main/).
 
+Run the commands below from the root of your local CoSR checkout (the folder containing this README). The path setup example uses Windows PowerShell.
+
 ## Data sources
 
 - **Mouse olfactory bulb.** The Adult Mouse Olfactory Bulb Visium dataset released by 10x Genomics in March 2022 supplies the expression matrix, spatial coordinates and histology image. [10x Genomics dataset](https://www.10xgenomics.com/datasets/adult-mouse-olfactory-bulb-1-standard) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -9,14 +11,14 @@ This repository contains the R workflows for estimating coordinate-associated sp
 
 ## Reproduce the analyses
 
-Run commands from the root of your CoSR checkout. Use Python 3 and R with `Rscript` on your PATH. Install the R packages using [`install_dependencies.R`](install_dependencies.R). Package availability depends on your R version and operating system.
+Use Python 3 and R with `Rscript` on your PATH. Install the R packages using [`install_dependencies.R`](install_dependencies.R). Package availability depends on your R version and operating system.
 
 ```powershell
 Rscript install_dependencies.R
 python -m pip install pandas numpy
 ```
 
-Run the numbered scripts with `Rscript` from the repository root. Set `COSR_CODE_ROOT` to the checkout root and `COSR_WORK_ROOT` to the directory containing the experiment inputs. The R scripts write their results under that data root. Use an output location without prior results when rerunning from scratch, because some scripts recreate their output directories.
+Set `COSR_CODE_ROOT` to the checkout root and `COSR_WORK_ROOT` to the directory containing the experiment inputs. The R scripts write their results under that data root. Use an output location without prior results when rerunning from scratch, because some scripts recreate their output directories.
 
 ```powershell
 $env:COSR_CODE_ROOT = (Get-Location).Path
@@ -80,7 +82,7 @@ The full R workflow from the HDF5 inputs and the additional lung steps have yet 
 
 Generate all six PDFs directly from the [included materials](assembly/inputs/). To redraw a specific panel, see [Redraw individual panels](#redraw-individual-panels).
 
-Install the Arial font family locally and run these commands from the repository root.
+Install the Arial font family locally, then run:
 
 ```bash
 python -m pip install numpy pandas scipy matplotlib pillow pymupdf fonttools
@@ -93,7 +95,7 @@ For supplementary figures, run `python assembly/supplementary_figures.py`. [Supp
 
 ### Redraw individual panels
 
-The [panel scripts](source_scripts/) use the published results in [source data](source_data/). Run the commands below from the repository root. For Figure 2, use the [layout script](source_scripts/build_figure2_final_layout.py) and [text-adjustment script](source_scripts/build_figure2_normal_text.py) with the [released panel inputs](source_data/mob/figure2_panels/). The conversion to the widened intermediate image remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
+The [panel scripts](source_scripts/) use the published results in [source data](source_data/). For Figure 2, use the [layout script](source_scripts/build_figure2_final_layout.py) and [text-adjustment script](source_scripts/build_figure2_normal_text.py) with the [released panel inputs](source_data/mob/figure2_panels/). The conversion to the widened intermediate image remains unverified. The saved assembly input is [`assembly/inputs/Figure2.png`](assembly/inputs/Figure2.png).
 
 For Figure 3, copy the mouse dataset's `spatial/tissue_lowres_image.png` to `source_data/mob/tissue_lowres_image.png`. Then install the dependencies and run [the Figure 3 script](source_scripts/build_figure3_complete.py).
 
