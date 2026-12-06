@@ -38,7 +38,7 @@ Rscript analysis/mob_workflow/04_10x_mOB_CoSR_v2_transition_zone_biology_per_mod
 Rscript analysis/mob_workflow/05_10x_mOB_CoSR_vector_gradient_alignment.R
 ```
 
-Released mouse results include the [spot-level CoSR table](source_data/mob/marker_module_CoSR_v2_full.csv). Figure 2 panel inputs are in [source_data/mob/](source_data/mob/). The workflow generates the analysis panels and data for Figures 2–3. See the figure-building section for rebuilding the manuscript layouts from saved inputs.
+The workflow produces results for Figures 2–3. See the released [mouse results](source_data/mob/) and [spot-level CoSR table](source_data/mob/marker_module_CoSR_v2_full.csv).
 
 ### Human lung
 
@@ -52,40 +52,33 @@ Rscript analysis/lung_workflow/02_lung_fibrosis_program_CoSR_v2.R
 Rscript analysis/lung_workflow/03_lung_fibrosis_CoSR_pathological_remodeling_biology.R
 ```
 
-See the released [section-level table](source_data/section_level_CoSR_remodeling_metrics_primary.csv), [biological-unit table](source_data/biological_unit_CoSR_remodeling_metrics_primary.csv) and [stage summary](source_data/stage_summary_CoSR_remodeling_primary.csv). These outputs provide the basis for much of the analysis in Figures 4–5 and for the downstream analyses below.
+The workflow produces the [section-level table](source_data/section_level_CoSR_remodeling_metrics_primary.csv), [biological-unit table](source_data/biological_unit_CoSR_remodeling_metrics_primary.csv) and [stage summary](source_data/stage_summary_CoSR_remodeling_primary.csv) used in Figures 4–5.
 
-#### Continue the lung analyses
+#### Additional lung analyses
 
-Use the same paths as steps 01–03. Choose the analysis you want to reproduce. Outputs are written under `newresults_lung_fibrosis_Franzen/` in the data directory.
+Use the same paths as steps 01–03. After step 03, run 04 for the [gene-set comparison](source_data/real_and_null_program_level_statistics.csv), or run 05 followed by 05b for the spatial results. For Figure 6, complete both groups before running 05c–05e. Output is in `newresults_lung_fibrosis_Franzen/`.
 
-- **Test program specificity (04).** After step 03, run the [program specificity script](analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R). It uses preprocessed expression and results from steps 02–03 to compare the observed programs with matched random gene sets. See the [released program-level statistics](source_data/real_and_null_program_level_statistics.csv).
+```sh
+# Gene-set comparison
+Rscript analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R
 
-  ```sh
-  Rscript analysis/lung_workflow/04_lung_fibrosis_CoSR_program_specificity_null.R
-  ```
+# Spatial results
+Rscript analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R
+Rscript analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R
 
-- **Measure local coupling and spatial overlap (05 and 05b).** Run the [coupling script](analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R) on the step 03 spot metrics to calculate epithelial-stress residuals and local senescence–ECM coupling. Then run the [spatial overlap script](analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R) on the step 05 results to generate overlap tables, including Jaccard summaries.
+# Figure 6 results
+Rscript analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R
+Rscript analysis/lung_workflow/05d_Figure6_refine_summary_panels.R
+Rscript analysis/lung_workflow/05e_Figure6_finalize_panel_C.R
+```
 
-  ```sh
-  Rscript analysis/lung_workflow/05_lung_fibrosis_CoSR_vs_STExplorer_coupling.R
-  Rscript analysis/lung_workflow/05b_lung_fibrosis_CoSR_coupling_report_refinement_plotfinal.R
-  ```
-
-- **Reproduce the Figure 6 analyses (05c–05e).** Complete steps 04, 05 and 05b first. Then run the scripts for the [TD032A panels](analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R), [summary panels](analysis/lung_workflow/05d_Figure6_refine_summary_panels.R) and [panel C](analysis/lung_workflow/05e_Figure6_finalize_panel_C.R) in the order shown.
-
-  ```sh
-  Rscript analysis/lung_workflow/05c_Figure6_TD032A_publication_panels.R
-  Rscript analysis/lung_workflow/05d_Figure6_refine_summary_panels.R
-  Rscript analysis/lung_workflow/05e_Figure6_finalize_panel_C.R
-  ```
-
-End-to-end R runs from the downloaded HDF5 matrices and independent reruns of the documented downstream lung commands remain unverified for this release.
+The full R workflow from the HDF5 inputs and the additional lung steps have yet to be verified for this release.
 
 ## Build the manuscript figures
 
 ### Assemble the publication layouts
 
-To generate the six main-figure PDFs, run [`assembly/build_figures.py`](assembly/build_figures.py) directly with the materials included in this repository. The saved inputs are sufficient for assembly. To redraw individual panels, see [Redraw individual panels](#redraw-individual-panels) below.
+Generate all six PDFs directly from the [included materials](assembly/inputs/). To redraw a specific panel, see [Redraw individual panels](#redraw-individual-panels).
 
 Install the Arial font family locally and run these commands from the repository root.
 
@@ -94,9 +87,9 @@ python -m pip install numpy pandas scipy matplotlib pillow pymupdf fonttools
 python assembly/build_figures.py
 ```
 
-The script uses [saved assembly inputs](assembly/inputs/) and [released summary and spot-level tables](source_data/). It writes six 170 mm-wide PDFs to [figures/main/](figures/main/). Figure 1 uses the [deterministic schematic script](assembly/draw_figure1_v18.py). The tissue-map assembly preserves the source field pixels, including the percentage annotations in the saved Figure 5 tiles.
+[The assembly script](assembly/build_figures.py) writes six 170 mm-wide PDFs to [figures/main/](figures/main/). It draws Figure 1 with the [schematic script](assembly/draw_figure1_v18.py) and assembles Figures 2–6 from the saved inputs and [released tables](source_data/).
 
-Run `python assembly/supplementary_figures.py` with the [supplementary figure script](assembly/supplementary_figures.py). Supplementary Figure 1 uses the original map sheet. Supplementary Figures 2 and 3 use the per-spot alignment values and the observed and matched random program tables, respectively. Supplementary Figure 3 uses 18 equal-width bins shared by the four programs in each row.
+For supplementary figures, run `python assembly/supplementary_figures.py`. [Supplementary figure script](assembly/supplementary_figures.py)
 
 ### Redraw individual panels
 
